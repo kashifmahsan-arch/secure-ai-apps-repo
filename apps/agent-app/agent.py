@@ -8,12 +8,20 @@ from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Tuple, Any, Optional
 import time
+import importlib.util
 
-# Add shared to path
-shared_path = Path(__file__).parent.parent / "shared"
+# Load SecureAPIClient directly from file (api-clients has hyphen, can't import as module)
+secure_api_file = Path(__file__).parent.parent.parent / "shared" / "api-clients" / "secure_api_client.py"
+spec = importlib.util.spec_from_file_location("secure_api_client", secure_api_file)
+secure_api_module = importlib.util.module_from_spec(spec)
+
+# Add shared to path for other imports
+shared_path = Path(__file__).parent.parent.parent / "shared"
 sys.path.insert(0, str(shared_path))
 
-from api_clients.secure_api_client import SecureAPIClient
+# Execute the module to load SecureAPIClient
+spec.loader.exec_module(secure_api_module)
+SecureAPIClient = secure_api_module.SecureAPIClient
 
 
 class ConversationMemory:
@@ -101,6 +109,10 @@ class Agent(SecureAPIClient):
             agent_name: Name of the agent
             api_key: API key (from environment if not provided)
         """
+        # Use provided api_key or load from environment
+        if api_key is None:
+            api_key = __import__('os').getenv("API_KEY")
+
         super().__init__("agent", api_key)
         self.agent_name = agent_name
         self.memory = ConversationMemory(max_turns=20)

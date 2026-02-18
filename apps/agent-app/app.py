@@ -11,8 +11,14 @@ import sys
 from pathlib import Path
 from typing import Dict, Tuple
 
-# Add parent to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# Load environment variables from .env
+from dotenv import load_dotenv
+load_dotenv()
+
+# Add paths for imports
+app_dir = Path(__file__).parent
+sys.path.insert(0, str(app_dir))  # For local imports (config, agent, tools)
+sys.path.insert(0, str(app_dir.parent.parent / "shared"))  # For shared imports
 
 from config import Config
 from agent import Agent

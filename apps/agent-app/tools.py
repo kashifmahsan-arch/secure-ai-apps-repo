@@ -5,7 +5,7 @@ Tools are executed safely with validation and logging.
 
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Any, Dict
+from typing import Any, Dict, Tuple
 import re
 import math
 
@@ -309,5 +309,3 @@ class ToolRegistry:
             return False, f"Tool execution error: {str(e)}"
 
 
-# Import Tuple for type hints
-from typing import Tuple
